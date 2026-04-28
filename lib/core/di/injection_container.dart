@@ -12,6 +12,7 @@ import '../database/app_database.dart';
 import '../../features/products/data/datasources/product_remote_datasource.dart';
 import '../../features/products/data/datasources/product_local_datasource.dart';
 import '../../features/products/data/repositories/product_repository_impl.dart';
+import '../../features/products/data/repositories/product_repository_mock.dart'; // 🔥 IMPORT MOCK
 import '../../features/products/domain/repositories/product_repository.dart';
 import '../../features/products/domain/usecases/get_products_usecase.dart';
 import '../../features/products/domain/usecases/get_product_detail_usecase.dart';
@@ -33,7 +34,7 @@ import '../../features/auth/domain/usecases/login_usecase.dart';
 import '../../features/auth/domain/usecases/logout_usecase.dart';
 import '../../features/auth/domain/usecases/get_current_user_usecase.dart';
 
-// 🔥 ARTISANS
+// ARTISANS
 import '../../features/artisans/data/datasources/artisan_remote_datasource.dart';
 import '../../features/artisans/data/repositories/artisan_repository_impl.dart';
 import '../../features/artisans/domain/repositories/artisan_repository.dart';
@@ -63,16 +64,30 @@ Future<void> init() async {
     () => ProductLocalDataSourceImpl(database: sl<AppDatabase>()),
   );
 
+  // 🔴 IMPLEMENTACIÓN REAL (NO SE USA EN EL LAB)
+  // sl.registerLazySingleton<ProductRepository>(
+  //   () => ProductRepositoryImpl(
+  //     remoteDataSource: sl<ProductRemoteDataSource>(),
+  //     localDataSource: sl<ProductLocalDataSource>(),
+  //   ),
+  // );
+
+  // ✅ IMPLEMENTACIÓN MOCK (LA QUE VALE PARA EL LAB)
   sl.registerLazySingleton<ProductRepository>(
-    () => ProductRepositoryImpl(
-      remoteDataSource: sl<ProductRemoteDataSource>(),
-      localDataSource: sl<ProductLocalDataSource>(),
-    ),
+    () => ProductRepositoryMock(),
   );
 
-  sl.registerFactory(() => GetProductsUseCase(repository: sl<ProductRepository>()));
-  sl.registerFactory(() => GetProductDetailUseCase(repository: sl<ProductRepository>()));
-  sl.registerFactory(() => SearchProductsUseCase(repository: sl<ProductRepository>()));
+  sl.registerFactory(
+    () => GetProductsUseCase(repository: sl<ProductRepository>()),
+  );
+
+  sl.registerFactory(
+    () => GetProductDetailUseCase(repository: sl<ProductRepository>()),
+  );
+
+  sl.registerFactory(
+    () => SearchProductsUseCase(repository: sl<ProductRepository>()),
+  );
 
   // ══════════════════════════════════════════════════════════════════════════
   // FAVORITES
@@ -88,9 +103,17 @@ Future<void> init() async {
     ),
   );
 
-  sl.registerFactory(() => AddFavoriteUseCase(repository: sl<FavoriteRepository>()));
-  sl.registerFactory(() => RemoveFavoriteUseCase(repository: sl<FavoriteRepository>()));
-  sl.registerFactory(() => GetFavoritesUseCase(repository: sl<FavoriteRepository>()));
+  sl.registerFactory(
+    () => AddFavoriteUseCase(repository: sl<FavoriteRepository>()),
+  );
+
+  sl.registerFactory(
+    () => RemoveFavoriteUseCase(repository: sl<FavoriteRepository>()),
+  );
+
+  sl.registerFactory(
+    () => GetFavoritesUseCase(repository: sl<FavoriteRepository>()),
+  );
 
   // ══════════════════════════════════════════════════════════════════════════
   // AUTH
@@ -106,12 +129,20 @@ Future<void> init() async {
     ),
   );
 
-  sl.registerFactory(() => LoginUseCase(repository: sl<AuthRepository>()));
-  sl.registerFactory(() => LogoutUseCase(repository: sl<AuthRepository>()));
-  sl.registerFactory(() => GetCurrentUserUseCase(repository: sl<AuthRepository>()));
+  sl.registerFactory(
+    () => LoginUseCase(repository: sl<AuthRepository>()),
+  );
+
+  sl.registerFactory(
+    () => LogoutUseCase(repository: sl<AuthRepository>()),
+  );
+
+  sl.registerFactory(
+    () => GetCurrentUserUseCase(repository: sl<AuthRepository>()),
+  );
 
   // ══════════════════════════════════════════════════════════════════════════
-  // 🔥 ARTISANS
+  // ARTISANS
   // ══════════════════════════════════════════════════════════════════════════
 
   sl.registerLazySingleton<ArtisanRemoteDataSource>(

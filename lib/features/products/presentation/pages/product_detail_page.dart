@@ -1,7 +1,3 @@
-// ============================================================================
-//  features/products/presentation/pages/product_detail_page.dart
-// ============================================================================
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,6 +22,7 @@ class ProductDetailPage extends ConsumerWidget {
           final isFavorite = favoritesState.valueOrNull
                   ?.any((f) => f.productId == product.id) ??
               false;
+
           return CustomScrollView(
             slivers: [
               SliverAppBar(
@@ -46,17 +43,19 @@ class ProductDetailPage extends ConsumerWidget {
                       isFavorite ? Icons.favorite : Icons.favorite_border,
                       color: isFavorite ? Colors.red : Colors.white,
                     ),
-                    onPressed: () => _toggleFavorite(ref, product, isFavorite),
+                    onPressed: () =>
+                        _toggleFavorite(ref, product, isFavorite),
                   ),
                 ],
               ),
+
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Precio y stock
+                      // 💰 Precio + estado
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -71,20 +70,25 @@ class ProductDetailPage extends ConsumerWidget {
                                 ),
                           ),
                           Chip(
-                            label: Text(product.stockStatus),
+                            label: Text(
+                              product.isAvailable
+                                  ? 'Disponible'
+                                  : 'Sin stock',
+                            ),
                             backgroundColor: product.isAvailable
                                 ? Colors.green.shade100
                                 : Colors.red.shade100,
                           ),
                         ],
                       ),
+
                       const SizedBox(height: 12),
 
-                      // Categoría y premium
+                      // 🏷️ Categoría + Premium
                       Wrap(
                         spacing: 8,
                         children: [
-                          Chip(label: Text(product.category.label)),
+                          Chip(label: Text(product.category.name)),
                           if (product.isPremium)
                             const Chip(
                               label: Text('✦ Premium'),
@@ -92,20 +96,24 @@ class ProductDetailPage extends ConsumerWidget {
                             ),
                         ],
                       ),
+
                       const SizedBox(height: 16),
 
-                      // Artesano y origen
+                      // 👨‍🎨 Info
                       _InfoRow(
-                          icon: Icons.person,
-                          label: 'Artesano',
-                          value: product.artisan),
+                        icon: Icons.person,
+                        label: 'Artesano',
+                        value: product.artisan,
+                      ),
                       _InfoRow(
-                          icon: Icons.location_on,
-                          label: 'Origen',
-                          value: product.origin),
+                        icon: Icons.location_on,
+                        label: 'Origen',
+                        value: product.origin,
+                      ),
+
                       const Divider(height: 32),
 
-                      // Descripción
+                      // 📄 Descripción
                       Text(
                         'Descripción',
                         style: Theme.of(context).textTheme.titleMedium,
@@ -115,17 +123,20 @@ class ProductDetailPage extends ConsumerWidget {
                         product.description,
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
+
                       const SizedBox(height: 32),
 
-                      // Botón de compra
+                      // 🛒 Botón
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton.icon(
                           onPressed: product.isAvailable ? () {} : null,
                           icon: const Icon(Icons.shopping_cart),
-                          label: Text(product.isAvailable
-                              ? 'Agregar al carrito'
-                              : 'Sin stock'),
+                          label: Text(
+                            product.isAvailable
+                                ? 'Agregar al carrito'
+                                : 'Sin stock',
+                          ),
                           style: ElevatedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 16),
                           ),
@@ -149,16 +160,21 @@ class ProductDetailPage extends ConsumerWidget {
         child: const Icon(Icons.image, size: 64, color: Colors.brown),
       );
     }
-    return Image.network(url, fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) => Container(
-              color: Colors.brown.shade100,
-              child: const Icon(Icons.broken_image, size: 64),
-            ));
+
+    return Image.network(
+      url,
+      fit: BoxFit.contain,
+      errorBuilder: (_, __, ___) => Container(
+        color: Colors.brown.shade100,
+        child: const Icon(Icons.broken_image, size: 64),
+      ),
+    );
   }
 
   void _toggleFavorite(
       WidgetRef ref, ProductEntity product, bool isFavorite) {
     final controller = ref.read(favoritesProvider.notifier);
+
     if (isFavorite) {
       controller.removeFavorite(product.id);
     } else {
@@ -172,8 +188,11 @@ class _InfoRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _InfoRow(
-      {required this.icon, required this.label, required this.value});
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -183,8 +202,10 @@ class _InfoRow extends StatelessWidget {
         children: [
           Icon(icon, size: 18, color: Colors.brown),
           const SizedBox(width: 8),
-          Text('$label: ',
-              style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(
+            '$label: ',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           Expanded(child: Text(value)),
         ],
       ),
